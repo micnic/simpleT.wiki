@@ -28,10 +28,13 @@ id: string
 
 The `.render()` method is used to render the provided templates, these templates can be as strings or filepaths, provided in the source `parameter`, simpleT will know how to use the depending on the string attribute in the config object of the engine. It is possible to define some special values inside the template by adding these ass attributes to the imports object. The last parameter is used as identification for caching the template only if the first parameter is used as the whole template string. Example:
 ```javascript
-var result = engine.render('{{="Hello World"}}', {
-    hello: 'hello',
-    world: 'world'
-}, 'HelloWorld');
+var result = engine.render('{{= hello, world}}', {
+    hello: 'Hello',
+    world: 'World'
+}, 'hello');
+
+// Will output:
+// HelloWorld
 ```
 
 `.compile(content[, imports])`
@@ -51,7 +54,7 @@ source: string
 
 If `source` parameter is defined then the specified source will be removed from the cache. If `source` is not defined then all the sources will be removed from the cache. Example:
 ```javascript
-engine.clearCache('HelloWorld');
+engine.clearCache('hello');
 ```
 
 `.precache(source, id)`
@@ -62,7 +65,7 @@ id: string
 
 The `.precache()` method is used to refresh the content of the source in the cache or to prepare a template for further usage. Example:
 ```javascript
-engine.precache('{{="Good Bye World"}}', 'HelloWorld');
+engine.precache('{{="Good Bye World"}}', 'hello');
 ```
 ## Template Syntax
 The syntax below will be defined only for default open and close tags.
@@ -91,7 +94,7 @@ or
 
 	<% include('header.ejs') %>
 ## Client-Side
-On the client-side simpleT can be used with `utils/simplet.js` file inside the module folder. The only difference from the server-side version is that instead of files HTML elements are used and their id should be provided. Example:
+On the client-side simpleT can be used from `utils/simplet.js` file inside the module folder. The only difference from the server-side version is that instead of files HTML elements are used and their id should be provided. Example:
 
 	<script src="../utils/simplet.js"></script>
 	<script id="include" type="text/simplet">
