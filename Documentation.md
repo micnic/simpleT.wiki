@@ -12,26 +12,34 @@ simpleT uses a configuration object which is used to set up the template engine.
 var engine = simplet({
     close: '}}', // The close tag of the templates, default is '%>'
     open: '{{', // The open tag of the templates, default is '<%'
-    string: true, // Specifies if the provided source is a string or the path of a file, default is false (file path)
     raw: true // Specifies that the engine will return the executable content of the template, not the result, default is false
 });
 ```
 
 ## Template Rendering
-`.render(source[, imports, id])`
+`.render(source[, imports])`
 
-source: string
+source: object or string
 
 imports: object
 
-id: string
-
-The `.render()` method is used to render the provided templates, these templates can be as strings or filepaths, provided in the source `parameter`, simpleT will know how to use the depending on the string attribute in the config object of the engine. It is possible to define some special values inside the template by adding these ass attributes to the imports object. The last parameter is used as identification for caching the template only if the first parameter is used as the whole template string. Example:
+The `.render()` method is used to render the provided templates, these templates can be as strings or files, provided in the `source` parameter, simpleT will know how to use this parameter depending on its type, if it is a string, then it will be treated as the path to the file, if the type of the parameter is an object then simpleT will get the `id` attribute for caching and the `content` attribute for the template. It is possible to define some special values inside the template by adding these as attributes to the imports object. Example:
 ```javascript
-var result = engine.render('{{= hello, world}}', {
+var result = engine.render({
+    id: 'hello',
+    content: '{{= hello, world}}'
+}, {
     hello: 'Hello',
     world: 'World'
-}, 'hello');
+});
+
+/* or as file path
+
+result = engine.render('hello.ejs', {
+    hello: 'Hello',
+    world: 'World'
+});
+*/
 
 // Will output:
 // HelloWorld
@@ -48,24 +56,30 @@ Get the content, execute it and returns the result of the execution. Should be u
 engine.compile(result);
 ```
 ## Cache Management
-`.clearCache([source])`
+`.clearCache([id])`
 
-source: string
+id: string
 
-If `source` parameter is defined then the specified source will be removed from the cache. If `source` is not defined then all the sources will be removed from the cache. Example:
+If `id` parameter is defined then the specified source will be removed from the cache. If `id` is not defined then all the sources will be removed from the cache. Example:
 ```javascript
 engine.clearCache('hello');
 ```
 
-`.precache(source, id)`
+`.precache(source)`
 
-source: string
+source: object or string
 
-id: string
-
-The `.precache()` method is used to refresh the content of the source in the cache or to prepare a template for further usage. Example:
+The `.precache()` method is used to refresh the content of the source in the cache or to prepare a template for further usage. The `source` parameter is the same from the `.render()` method. Example:
 ```javascript
-engine.precache('{{="Good Bye World"}}', 'hello');
+engine.precache({
+    id: 'hello',
+    content: '{{="Good Bye World"}}'
+});
+
+/* or as file path
+
+engine.precache('hello.ejs');
+*/
 ```
 ## Template Syntax
 The syntax below will be defined only for default open and close tags.
@@ -77,7 +91,7 @@ To isolate the code from the rest of the content of the template the open and th
 	<% } %>
 
 ### Data Printing
-To print some data it is necessary to use the open tag followed by an `=` symbol, the data and the close tag or using the `print()` function inside the code isolation, example:
+To print some data it is necessary to use the open tag followed by an `=` symbol, the data and the close tag or using the `print()` function inside the code isolation, this function will escape automatically the HTML characters, example:
 
 	<%= 'HelloWorld'.toLowerCase() %>
 
