@@ -14,7 +14,7 @@ var engine = simplet({
     globals: { // Define global values and functions for rendered templates
         pi: 3.14,
         increment: function (x) {
-            return x+1;
+            return x + 1;
         }
     },
     open: '{{', // The open tag of the templates, default is '<%'
